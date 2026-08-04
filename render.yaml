@@ -1,0 +1,31 @@
+# Render Blueprint — deploy with one click.
+# In the Render dashboard: New + > Blueprint > pick this repo. Render reads
+# this file, creates the service, and asks you for the GROQ_API_KEY value.
+services:
+  - type: web
+    name: novus-lead-engine
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # One worker is REQUIRED: the run-progress state and the background
+    # processing thread live inside a single process. Threads let the UI keep
+    # polling /api/progress while a batch runs.
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # you paste this in the dashboard (kept secret)
+      # - key: GROQ_MODEL    # optional; defaults to llama-3.3-70b-versatile
+      #   value: llama-3.3-70b-versatile
+
+      # --- Optional: persist leads across deploys -------------------------
+      # The free plan has an ephemeral filesystem, so leads_enriched.csv is
+      # reset on every deploy/restart. To keep data, upgrade to a paid
+      # instance, uncomment the disk block below AND this env var:
+      # - key: DATA_DIR
+      #   value: /data
+
+    # disk:
+    #   name: leads-data
+    #   mountPath: /data
+    #   sizeGB: 1

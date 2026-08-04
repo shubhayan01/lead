@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(pip install *)",
+      "PowerShell(python -c \"from lead_agent import scan_website; s = scan_website\\('https://www.hubspot.com'\\); print\\('final:', s['final_url']\\); print\\('title:', s['title'][:60]\\); print\\('emails:', sorted\\(s['emails']\\)[:3]\\); print\\('phones:', sorted\\(s['phones']\\)[:3]\\); print\\('contact page:', s['contact_page']\\); print\\('form:', s['has_contact_form']\\); print\\('socials:', len\\(s['socials']\\)\\); print\\('text chars:', len\\(s['site_text']\\)\\)\")",
+      "PowerShell(python -c \"from lead_agent import scan_website; s = scan_website\\('https://www.python.org'\\); print\\('emails:', sorted\\(s['emails']\\)[:5]\\); print\\('phones:', sorted\\(s['phones']\\)[:3]\\); print\\('contact page:', s['contact_page']\\); print\\('form:', s['has_contact_form']\\)\")",
+      "PowerShell(python -c \"import importlib, lead_agent; importlib.reload\\(lead_agent\\); s = lead_agent.scan_website\\('https://www.python.org'\\); print\\('phones:', sorted\\(s['phones']\\)\\)\"; python lead_agent.py leads_sample.csv)",
+      "PowerShell(python -c \"import lead_agent; s = lead_agent.scan_website\\('https://www.python.org'\\); print\\('python.org phones:', sorted\\(s['phones']\\)\\); s2 = lead_agent.scan_website\\('https://www.bbc.co.uk/contact'\\); print\\('bbc phones:', sorted\\(s2['phones']\\)[:3]\\); print\\('bbc emails:', sorted\\(s2['emails']\\)[:3]\\)\")",
+      "PowerShell(python \"C:\\\\Users\\\\Admin\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-Admin-Desktop-ME-novus-lead-auto\\\\50f0b585-1689-4d27-809f-75a6269cc9de\\\\scratchpad\\\\test_extract.py\")",
+      "Bash(pip install *)",
+      "Bash(python -c \"import lead_agent, app; print\\('imports OK'\\)\")",
+      "Bash(rm -f leads_enriched.csv pitches/*.txt)",
+      "Bash(python lead_agent.py leads.csv)",
+      "Bash(> leads_enriched.csv)",
+      "Bash(rm -f pitches/*.txt)",
+      "Bash(cp leads.csv __TRACKED_VAR__/leads_test.csv)",
+      "Bash(python lead_agent.py __TRACKED_VAR__/leads_test.csv)",
+      "Bash(python app.py)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:5000/)",
+      "Bash(break)",
+      "Bash(curl -s -o /dev/null -w \"detail: %{http_code}\\\\n\" http://127.0.0.1:5000/lead/itsnovus-framer-website)",
+      "Bash(curl -s http://127.0.0.1:5000/api/progress)",
+      "Bash(curl -s -o /dev/null -w \"dashboard: %{http_code}\\\\n\" http://127.0.0.1:5000/)",
+      "Bash(curl -s http://127.0.0.1:5000/lead/itsnovus-framer-website)",
+      "Bash(curl -s http://127.0.0.1:5000/)",
+      "PowerShell(try { $fs=[System.IO.File]::Open\\(\"$pwd\\\\leads_enriched.csv\",'Open','ReadWrite','None'\\); $fs.Close\\(\\); 'file is writable' } catch { \"locked: $\\($_.Exception.Message\\)\" })",
+      "PowerShell(python -c \"import lead_agent; n = lead_agent.migrate_pitches_to_db\\(\\); f, r = lead_agent.db_load\\(\\); ok = sum\\(1 for x in r if \\(x.get\\('full_data'\\) or ''\\).strip\\(\\)\\); print\\('legacy pitches found:', n\\); print\\('db rows:', len\\(r\\), '| rows with full_data:', ok\\); print\\('fields:', f\\)\")",
+      "PowerShell(python app.py)",
+      "PowerShell(Start-Sleep 3; $idx = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5000/ ; $api = Invoke-RestMethod http://127.0.0.1:5000/api/leads ; \"index.html: $\\($idx.StatusCode\\), $\\($idx.RawContentLength\\) bytes\"; \"api/leads: running=$\\($api.running\\), leads=$\\($api.leads.Count\\)\"; \"first lead: $\\($api.leads[0].slug\\) score=$\\($api.leads[0].audit.score\\) email=$\\($api.leads[0].contacts.emails -join ','\\)\")",
+      "PowerShell($p = Invoke-RestMethod http://127.0.0.1:5000/api/progress; \"progress ok: running=$\\($p.running\\)\"; try { Invoke-RestMethod -Method Post http://127.0.0.1:5000/run } catch { \"empty /run correctly rejected: $\\($_.Exception.Response.StatusCode.value__\\)\" })",
+      "Bash(python -c \"import app; print\\('OK - routes:', sorted\\(r.rule for r in app.app.url_map.iter_rules\\(\\)\\)\\)\")",
+      "Bash(git --version)",
+      "Bash(git config *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git rm *)",
+      "Bash(git commit -q -m 'Novus Lead Engine: Render-ready deployment *)",
+      "Bash(git branch *)"
+    ]
+  }
+}

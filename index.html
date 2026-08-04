@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novus Lead Engine</title>
+<style>
+  :root{
+    --paper:#f4f2ec; --card:#fdfcf8; --ink:#22252b; --muted:#787d87;
+    --line:#e2ddd0; --line2:#d3cdbc;
+    --accent:#28459c; --accent-soft:#e9edf8;
+    --green:#2e7d4f; --green-soft:#e4f0e8;
+    --amber:#a06c08; --amber-soft:#f6eeda;
+    --red:#b03d3a;  --red-soft:#f6e4e2;
+    --mono:"Cascadia Mono","Consolas",ui-monospace,monospace;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);
+    font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px 90px}
+
+  /* ---------- masthead ---------- */
+  .masthead{display:flex;align-items:baseline;justify-content:space-between;
+    flex-wrap:wrap;gap:8px;padding:26px 0 14px;border-bottom:3px double var(--line2)}
+  .wordmark{font-family:var(--serif);font-size:26px;letter-spacing:.2px}
+  .wordmark b{font-weight:700}
+  .wordmark em{font-style:italic;color:var(--accent)}
+  .dateline{font-family:var(--mono);font-size:12px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.8px}
+
+  .statrow{display:flex;gap:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .stat{padding:14px 28px 14px 0;margin-right:28px}
+  .stat .n{font-family:var(--mono);font-size:24px;font-weight:600}
+  .stat .l{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:3px;
+    margin-top:22px;box-shadow:0 1px 2px rgba(60,50,30,.04)}
+  .panel-head{padding:11px 18px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .panel-head h2{font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:1.4px;color:var(--muted)}
+  .panel-body{padding:18px}
+
+  /* ---------- run form ---------- */
+  textarea,input[type=file]{width:100%;font:inherit;color:var(--ink)}
+  textarea{background:#fff;border:1px solid var(--line2);border-radius:3px;
+    padding:10px 12px;min-height:84px;resize:vertical;font-family:var(--mono);font-size:13px}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .formgrid{display:flex;gap:22px;flex-wrap:wrap}
+  .formgrid .left{flex:1;min-width:280px}
+  .formgrid .right{width:220px;display:flex;flex-direction:column;gap:12px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:7px}
+  .btn{display:inline-block;background:var(--ink);color:var(--card);border:none;
+    border-radius:3px;padding:11px 20px;font:600 14px/1 inherit;cursor:pointer;
+    letter-spacing:.3px}
+  .btn:hover{background:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2);
+    font-weight:500}
+  .btn.ghost:hover{border-color:var(--ink);background:transparent}
+  input[type=file]{font-size:12.5px;color:var(--muted)}
+
+  .progress{display:none;border-top:1px dashed var(--line2);margin-top:16px;padding-top:14px}
+  .progress.on{display:block}
+  .ptrack{height:6px;background:var(--paper);border:1px solid var(--line);
+    border-radius:99px;overflow:hidden}
+  .ptrack i{display:block;height:100%;background:var(--accent);width:0;
+    transition:width .4s}
+  .ptext{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:6px}
+  .plog{font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    max-height:120px;overflow-y:auto;margin-top:8px;line-height:1.7}
+  .perr{color:var(--red);font-size:13px;margin-top:8px}
+
+  /* ---------- ledger table ---------- */
+  table.ledger{width:100%;border-collapse:collapse;font-size:14px}
+  .ledger th{font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);font-weight:600;text-align:left;padding:9px 14px;
+    border-bottom:1px solid var(--line2);white-space:nowrap}
+  .ledger td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  .ledger tbody tr:last-child td{border-bottom:none}
+  .ledger tbody tr.click{cursor:pointer}
+  .ledger tbody tr.click:hover{background:var(--accent-soft)}
+  .biz{font-weight:600}
+  .u{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .num{font-family:var(--mono);text-align:right}
+  .scorechip{display:inline-block;font-family:var(--mono);font-weight:600;
+    min-width:42px;text-align:center;padding:3px 8px;border-radius:3px}
+  .sc-g{background:var(--green-soft);color:var(--green)}
+  .sc-y{background:var(--amber-soft);color:var(--amber)}
+  .sc-r{background:var(--red-soft);color:var(--red)}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.6px;
+    padding:2px 8px;border:1px solid var(--line2);border-radius:2px;
+    color:var(--accent);margin:1px 3px 1px 0;background:#fff}
+  .dim{color:var(--muted)}
+  .small{font-size:12.5px}
+  .errline{color:var(--red);font-family:var(--mono);font-size:12px}
+  .empty{padding:34px 18px;text-align:center;color:var(--muted);font-style:italic;
+    font-family:var(--serif)}
+
+  /* ---------- detail ---------- */
+  .backbar{margin-top:22px}
+  .lede{display:flex;justify-content:space-between;align-items:flex-start;
+    gap:24px;flex-wrap:wrap;padding:22px 0 4px}
+  .lede h1{font-family:var(--serif);font-size:30px;font-weight:700;line-height:1.15}
+  .lede .sub{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-top:6px}
+  .bigscore{text-align:right;line-height:1.05}
+  .bigscore .v{font-family:var(--mono);font-size:44px;font-weight:700}
+  .bigscore .g{font-size:12px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted)}
+  .t-g{color:var(--green)} .t-y{color:var(--amber)} .t-r{color:var(--red)}
+
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:0;border-top:1px solid var(--line)}
+  .cat{padding:13px 18px;border-right:1px solid var(--line)}
+  .cat:last-child{border-right:none}
+  .cat .l{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .cat .row{display:flex;align-items:center;gap:10px;margin-top:5px}
+  .cat .n{font-family:var(--mono);font-weight:600;width:30px}
+  .cat .track{flex:1;height:5px;background:var(--paper);border-radius:99px;overflow:hidden}
+  .cat .track i{display:block;height:100%}
+
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}}
+
+  dl.kv{font-size:14px}
+  dl.kv div{display:flex;gap:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  dl.kv div:last-child{border-bottom:none}
+  dl.kv dt{width:110px;flex-shrink:0;color:var(--muted);font-size:12px;
+    text-transform:uppercase;letter-spacing:.8px;padding-top:2px}
+  dl.kv dd{word-break:break-word}
+
+  ul.list{list-style:none}
+  ul.list li{padding:9px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+  ul.list li:last-child{border-bottom:none}
+  .marker{color:var(--muted);font-family:var(--mono);flex-shrink:0}
+
+  .copyblock{position:relative;background:#fff;border:1px solid var(--line);
+    border-left:3px solid var(--accent);border-radius:2px;padding:14px 16px;
+    margin-top:8px;white-space:pre-wrap;font-size:14px}
+  .copybtn{position:absolute;top:7px;right:7px;background:var(--paper);
+    border:1px solid var(--line2);color:var(--muted);font:500 11px/1 inherit;
+    padding:5px 10px;border-radius:2px;cursor:pointer}
+  .copybtn:hover{color:var(--ink);border-color:var(--ink)}
+  .fieldlabel{font-size:11px;text-transform:uppercase;letter-spacing:1px;
+    color:var(--muted);margin-top:14px}
+  .fieldlabel:first-child{margin-top:0}
+
+  table.checks{width:100%;border-collapse:collapse;font-size:13.5px}
+  .checks td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  .checks tr:last-child td{border-bottom:none}
+  .checks .catcell{font-size:11px;text-transform:uppercase;letter-spacing:.8px;
+    color:var(--muted);white-space:nowrap;padding-top:11px}
+  .st{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:600;
+    padding:2px 7px;border-radius:2px;text-transform:uppercase}
+  .st-pass{background:var(--green-soft);color:var(--green)}
+  .st-warn{background:var(--amber-soft);color:var(--amber)}
+  .st-fail{background:var(--red-soft);color:var(--red)}
+
+  .obj b{display:block}
+  .obj .r{color:var(--muted);margin-top:2px}
+  footer{margin-top:46px;padding-top:14px;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="wordmark"><b>NOVUS</b> <em>Lead Engine</em></div>
+    <div class="dateline" id="dateline">audit &middot; pitch &middot; close</div>
+  </header>
+  <div class="statrow" id="stats"></div>
+
+  <div id="app"><div class="empty">Loading&hellip;</div></div>
+
+  <footer>database: leads_enriched.csv &mdash; every contact, audit check and pitch lives in that one sheet. UI: index.html</footer>
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------ state */
+let LEADS = [];
+let RUNNING = false;
+let pollTimer = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const scoreCls = s => s >= 75 ? "g" : s >= 50 ? "y" : "r";
+const scoreHex = s => s >= 75 ? "#2e7d4f" : s >= 50 ? "#a06c08" : "#b03d3a";
+const host = u => { try { return new URL(u).host.replace(/^www\./,""); } catch { return u; } };
+
+/* ------------------------------------------------------------------- data */
+async function loadLeads() {
+  const d = await (await fetch("/api/leads")).json();
+  LEADS = d.leads;
+  RUNNING = d.running;
+  renderStats();
+  route();
+  if (RUNNING) startPolling();
+}
+
+function renderStats() {
+  const done = LEADS.filter(l => l.audit);
+  const avg = done.length ? Math.round(done.reduce((a,l)=>a+l.audit.score,0)/done.length) : 0;
+  const emails = done.reduce((a,l)=>a+(l.contacts.emails.length?1:0),0);
+  const crit = done.reduce((a,l)=>a+l.audit.checks.filter(c=>c.status==="fail").length,0);
+  $("#stats").innerHTML = `
+    <div class="stat"><div class="n">${LEADS.length}</div><div class="l">leads on file</div></div>
+    <div class="stat"><div class="n">${done.length ? avg : "&ndash;"}</div><div class="l">avg audit score</div></div>
+    <div class="stat"><div class="n">${emails}</div><div class="l">with email found</div></div>
+    <div class="stat"><div class="n">${crit}</div><div class="l">critical issues found</div></div>`;
+  $("#dateline").textContent = new Date().toLocaleDateString("en-US",
+    {weekday:"long", year:"numeric", month:"long", day:"numeric"});
+}
+
+/* ----------------------------------------------------------------- router */
+function route() {
+  const m = location.hash.match(/^#\/lead\/(.+)$/);
+  if (m) {
+    const lead = LEADS.find(l => l.slug === decodeURIComponent(m[1]));
+    if (lead) return renderDetail(lead);
+  }
+  renderHome();
+}
+window.addEventListener("hashchange", route);
+
+/* ------------------------------------------------------------------- home */
+function renderHome() {
+  const rows = LEADS.map(l => {
+    if (!l.audit) return `
+      <tr>
+        <td><span class="u">${esc(l.url)}</span></td>
+        <td colspan="4"><span class="errline">${esc(l.status)}</span></td>
+        <td class="dim small num">${esc((l.processed_at||"").slice(0,10))}</td>
+      </tr>`;
+    const s = l.audit.score;
+    const agents = (l.ai.recommended_agents||[]).slice(0,3)
+      .map(r => `<span class="tag">${esc(r.agent)}</span>`).join("");
+    const email = l.contacts.emails[0] || "";
+    const phone = l.contacts.phones[0] || "";
+    return `
+      <tr class="click" onclick="location.hash='#/lead/${encodeURIComponent(l.slug)}'">
+        <td><div class="biz">${esc(l.ai.business_name || host(l.url))}</div>
+            <div class="u">${esc(host(l.url))}</div></td>
+        <td class="num"><span class="scorechip sc-${scoreCls(s)}">${s}</span></td>
+        <td class="num dim">${esc(l.audit.grade)}</td>
+        <td>${agents || '<span class="dim small">&ndash;</span>'}</td>
+        <td class="small">${email ? esc(email) : '<span class="dim">no email</span>'}
+            ${phone ? `<div class="dim">${esc(phone)}</div>` : ""}</td>
+        <td class="dim small num">${esc((l.processed_at||"").slice(0,10))}</td>
+      </tr>`;
+  }).join("");
+
+  $("#app").innerHTML = `
+    <div class="panel">
+      <div class="panel-head"><h2>Run new leads</h2></div>
+      <div class="panel-body">
+        <form id="runform">
+          <div class="formgrid">
+            <div class="left">
+              <textarea name="urls" id="urls" placeholder="one website per line&#10;acmeagency.com&#10;https://growthlab.io" ${RUNNING?"disabled":""}></textarea>
+              <div class="hint">&hellip;or upload a CSV with a <b>website</b> column:</div>
+              <input type="file" name="csvfile" id="csvfile" accept=".csv" ${RUNNING?"disabled":""}>
+            </div>
+            <div class="right">
+              <button class="btn" id="runbtn" type="submit" ${RUNNING?"disabled":""}>${RUNNING?"Running…":"Run pipeline"}</button>
+              <div class="hint">Each lead: ~25-check audit, contact scrape, grounded pitch. Already-processed sites are skipped.</div>
+            </div>
+          </div>
+        </form>
+        <div class="progress ${RUNNING?"on":""}" id="progress">
+          <div class="ptrack"><i id="pbar"></i></div>
+          <div class="ptext" id="ptext">starting&hellip;</div>
+          <div class="plog" id="plog"></div>
+        </div>
+        <div class="perr" id="perr"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Lead ledger</h2>
+        <span class="dim small">${LEADS.length} record(s) &mdash; click a row</span></div>
+      ${LEADS.length ? `
+      <table class="ledger">
+        <thead><tr>
+          <th>Business</th><th style="text-align:right">Score</th>
+          <th style="text-align:right">Grade</th><th>Sell them</th>
+          <th>Contact</th><th style="text-align:right">Audited</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>` : `<div class="empty">The ledger is empty &mdash; run your first leads above.</div>`}
+    </div>`;
+
+  $("#runform").addEventListener("submit", submitRun);
+}
+
+async function submitRun(e) {
+  e.preventDefault();
+  if (RUNNING) return;
+  const fd = new FormData();
+  fd.append("urls", $("#urls").value);
+  const f = $("#csvfile").files[0];
+  if (f) fd.append("csvfile", f);
+  const resp = await fetch("/run", {method:"POST", body:fd});
+  const d = await resp.json();
+  if (!d.ok) { $("#perr").textContent = d.error || "Could not start run."; return; }
+  RUNNING = true;
+  $("#runbtn").disabled = true; $("#runbtn").textContent = "Running…";
+  $("#progress").classList.add("on");
+  startPolling();
+}
+
+function startPolling() {
+  clearTimeout(pollTimer);
+  (async function poll() {
+    const d = await (await fetch("/api/progress")).json();
+    const pb = $("#pbar");
+    if (pb) {
+      const pct = d.total ? Math.round(100*d.current/d.total) : 0;
+      pb.style.width = pct + "%";
+      $("#ptext").textContent = `${d.current}/${d.total} — ${d.url || "…"}`;
+      $("#plog").innerHTML = d.log.slice(-8).map(e =>
+        `${esc(e.url)} — ${esc(e.status)}`).join("<br>");
+      if (d.error) $("#perr").textContent = d.error;
+    }
+    if (d.running) pollTimer = setTimeout(poll, 1500);
+    else if (RUNNING) { RUNNING = false; loadLeads(); }
+  })();
+}
+
+/* ----------------------------------------------------------------- detail */
+function renderDetail(l) {
+  const a = l.audit, ai = l.ai, c = l.contacts;
+  const s = a.score;
+  const fails = a.checks.filter(x=>x.status==="fail").length;
+  const warns = a.checks.filter(x=>x.status==="warn").length;
+
+  const cats = Object.entries(a.category_scores).map(([k,v]) => `
+    <div class="cat"><div class="l">${esc(k)}</div>
+      <div class="row"><span class="n">${v}</span>
+        <div class="track"><i style="width:${v}%;background:${scoreHex(v)}"></i></div>
+      </div></div>`).join("");
+
+  const socials = (c.socials||[]).map(u =>
+    `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join(" &middot; ") || "&ndash;";
+
+  const checksByCat = {};
+  a.checks.forEach(ch => (checksByCat[ch.category] ??= []).push(ch));
+  const checkRows = Object.entries(checksByCat).map(([cat, chs]) =>
+    chs.map((ch,i) => `
+      <tr>
+        <td class="catcell">${i===0 ? esc(cat) : ""}</td>
+        <td><span class="st st-${ch.status}">${ch.status}</span></td>
+        <td><b>${esc(ch.label)}</b><div class="dim small">${esc(ch.detail)}</div></td>
+        <td class="num">${ch.fix_agent && ch.status!=="pass" ? `<span class="tag">${esc(ch.fix_agent)}</span>` : ""}</td>
+      </tr>`).join("")
+  ).join("");
+
+  $("#app").innerHTML = `
+    <div class="backbar"><a href="#" onclick="location.hash='';return false">&larr; Back to ledger</a></div>
+
+    <div class="lede">
+      <div>
+        <h1>${esc(ai.business_name || host(l.url))}</h1>
+        <div class="sub"><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.url)}</a>
+          &nbsp;&middot;&nbsp; audited ${esc((l.processed_at||"").slice(0,10))}
+          &nbsp;&middot;&nbsp; ${fails} critical / ${warns} warnings</div>
+      </div>
+      <div class="bigscore">
+        <div class="v t-${scoreCls(s)}">${s}</div>
+        <div class="g">audit &middot; grade ${esc(a.grade)}</div>
+      </div>
+    </div>
+
+    <div class="panel"><div class="cats">${cats}</div></div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-head"><h2>Contacts</h2></div>
+        <div class="panel-body">
+          <dl class="kv">
+            <div><dt>Emails</dt><dd>${(c.emails||[]).map(esc).join(" &middot; ") || "&ndash;"}</dd></div>
+            <div><dt>Phones</dt><dd>${(c.phones||[]).map(esc).join(" &middot; ") || "&ndash;"}</dd></div>
+            <div><dt>Contact page</dt><dd>${c.contact_page ? `<a href="${esc(c.contact_page)}" target="_blank" rel="noopener">${esc(c.contact_page)}</a>` : "&ndash;"}</dd></div>
+            <div><dt>Socials</dt><dd>${socials}</dd></div>
+            <div><dt>Form on site</dt><dd>${c.has_contact_form ? "yes" : "no"}</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>The business</h2></div>
+        <div class="panel-body">
+          <p>${esc(ai.business_summary||"")}</p>
+          <div class="fieldlabel" style="margin-top:16px">Pitch angle</div>
+          <p style="margin-top:4px">${esc(ai.pitch_angle||"")}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <div class="panel-head"><h2>Pain points</h2></div>
+        <div class="panel-body">
+          <ul class="list">${(ai.pain_points||[]).map(p =>
+            `<li><span class="marker">!</span><span>${esc(p)}</span></li>`).join("")}</ul>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>What to sell them</h2></div>
+        <div class="panel-body">
+          <ul class="list">${(ai.recommended_agents||[]).map(r =>
+            `<li><span class="tag">${esc(r.agent)}</span><span>${esc(r.reason)}</span></li>`).join("")}</ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Cold email</h2></div>
+      <div class="panel-body">
+        <div class="fieldlabel">Subject</div>
+        <div class="copyblock" id="cp-subj">${esc(ai.cold_email_subject||"")}<button class="copybtn" onclick="copyBlock('cp-subj',this)">copy</button></div>
+        <div class="fieldlabel">Body</div>
+        <div class="copyblock" id="cp-body">${esc(ai.cold_email_body||"")}<button class="copybtn" onclick="copyBlock('cp-body',this)">copy</button></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Call script &mdash; 60&ndash;90s</h2></div>
+      <div class="panel-body">
+        <div class="copyblock" id="cp-script">${esc(ai.call_script||"")}<button class="copybtn" onclick="copyBlock('cp-script',this)">copy</button></div>
+        <div class="cols" style="margin-top:6px">
+          <div>
+            <div class="fieldlabel" style="margin-top:16px">Discovery questions</div>
+            <ul class="list">${(ai.discovery_questions||[]).map(q =>
+              `<li><span class="marker">?</span><span>${esc(q)}</span></li>`).join("")}</ul>
+          </div>
+          <div>
+            <div class="fieldlabel" style="margin-top:16px">Objection handling</div>
+            <ul class="list">${(ai.objection_handlers||[]).map(o =>
+              `<li class="obj"><span class="marker">&ldquo;</span><span><b>${esc(o.objection||"")}</b><span class="r">${esc(o.response||"")}</span></span></li>`).join("")}</ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Full audit &mdash; ${a.checks.length} measured checks</h2></div>
+      <table class="checks"><tbody>${checkRows}</tbody></table>
+    </div>`;
+  window.scrollTo(0, 0);
+}
+
+function copyBlock(id, btn) {
+  const el = document.getElementById(id).cloneNode(true);
+  el.querySelector(".copybtn").remove();
+  navigator.clipboard.writeText(el.textContent.trim());
+  btn.textContent = "copied ✓";
+  setTimeout(() => btn.textContent = "copy", 1500);
+}
+
+loadLeads();
+</script>
+</body>
+</html>
